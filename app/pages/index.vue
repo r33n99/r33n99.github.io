@@ -16,7 +16,7 @@ function prepareResumeDownload(event: MouseEvent) {
   url.searchParams.set('download', `${Date.now()}-${++downloadSequence}`)
   link.href = url.href
 }
-const selectedSlugs = ['tomiko', 'samokettik', 'taskflow', 'fintrack', 'florist-studio', 'vdvoem', 'smenaos', 'dli-deluxe-limo-italy', 'eventner', 'inspiritaly']
+const selectedSlugs = ['tomiko', 'samokettik', 'asset-review', 'payout-reconciliation', 'taskflow', 'fintrack', 'florist-studio', 'vdvoem', 'smenaos', 'dli-deluxe-limo-italy', 'eventner', 'inspiritaly']
 const selected = selectedSlugs.flatMap(slug => getBySlug(slug) ?? [])
 const highlightedOtherSlugs = ['zefira', '2gis-lead-crm', 'figma-2-vue']
 const otherProjects = [
