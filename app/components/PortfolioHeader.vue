@@ -6,6 +6,7 @@ const { language, toggleLanguage } = useLanguage()
 const ru = computed(() => language.value === 'ru')
 const route = useRoute()
 const menuOpen = ref(false)
+const scrolled = ref(false)
 const menuButton = ref<HTMLButtonElement>()
 const mobileMenu = ref<HTMLElement>()
 let savedOverflow = ''
@@ -40,20 +41,27 @@ watch(menuOpen, async open => {
 })
 watch(() => route.fullPath, closeMenu)
 function onResize() { if (window.innerWidth > 800 && menuOpen.value) closeMenu() }
-onMounted(() => window.addEventListener('resize', onResize))
+function onScroll() { scrolled.value = window.scrollY > 8 }
+onMounted(() => {
+  window.addEventListener('resize', onResize)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
+})
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
+  window.removeEventListener('scroll', onScroll)
   if (menuOpen.value) document.documentElement.style.overflow = savedOverflow
 })
 </script>
 
 <template>
-  <header class="site-header" :class="{ 'menu-open': menuOpen }" @keydown.esc="closeMenu" @keydown="trapMenuFocus">
+  <header class="site-header" :class="{ 'menu-open': menuOpen, 'is-scrolled': scrolled }" @keydown.esc="closeMenu" @keydown="trapMenuFocus">
     <div class="header-inner">
       <NuxtLink to="/" class="wordmark" :inert="menuOpen || undefined" :aria-label="ru ? 'В начало' : 'Back to top'" @click="closeMenu">r33n<span>.</span></NuxtLink>
       <nav class="desktop-nav" :aria-label="ru ? 'Основная навигация' : 'Main navigation'">
         <NuxtLink v-for="link in links.filter(link => link.href !== '/#other-projects')" :key="link.href" :to="link.href">{{ link.label }}</NuxtLink>
       </nav>
+      <a class="header-cta" href="https://t.me/r33n_dev" target="_blank" rel="noreferrer" :inert="menuOpen || undefined">Telegram <span aria-hidden="true">↗</span></a>
       <button class="language" :inert="menuOpen || undefined" @click="toggleLanguage" :aria-label="ru ? 'Switch to English' : 'Переключить на русский'">{{ ru ? 'EN' : 'RU' }}</button>
       <button ref="menuButton" class="menu-toggle" :aria-label="menuOpen ? (ru ? 'Закрыть меню' : 'Close menu') : (ru ? 'Открыть меню' : 'Open menu')" :aria-expanded="menuOpen" aria-controls="portfolio-mobile-nav" @click="menuOpen = !menuOpen"><span/><span/></button>
     </div>
@@ -67,18 +75,30 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.site-header { position: fixed; inset: 0 0 auto; height: var(--header-height,89px); background: var(--paper,#fff); color: var(--ink,#191919); border-bottom: 1px solid var(--rule,#e4e4e4); z-index: 50; font-family: Arial,Helvetica,sans-serif; }
-.header-inner { width: min(100% - 96px,1440px); margin-inline: auto; position: relative; z-index: 2; height: 100%; display: flex; align-items: center; gap: 32px; }
-a { color: inherit; text-decoration: none; }button { font: inherit; cursor: pointer; }:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
-.wordmark { font-size: 32px; font-weight: 700; letter-spacing: -2px; }.wordmark span { color: var(--muted,#646464); }
-.desktop-nav { display: flex; margin-left: auto; gap: 32px; font-size: 15px; }.desktop-nav a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 5px; transition: text-decoration-color .25s; }.desktop-nav a:hover { text-decoration-color: currentColor; }
-.language,.menu-toggle { border: 0; background: transparent; font-size: 14px; min-height: 44px; padding: 8px; }.menu-toggle,.mobile-nav { display: none; }
+.site-header { position: fixed; inset: 0 0 auto; height: var(--header-height,64px); color: var(--n-fg); z-index: 50; font-family: var(--n-font); border-bottom: 1px solid transparent; transition: background-color .4s var(--n-ease), border-color .4s var(--n-ease), backdrop-filter .4s; }
+.site-header.is-scrolled { background: rgb(0 0 0 / .72); border-bottom-color: var(--n-border); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+.header-inner { width: min(100% - 64px,1200px); margin-inline: auto; position: relative; z-index: 2; height: 100%; display: flex; align-items: center; gap: 28px; }
+a { color: inherit; text-decoration: none; }button { font: inherit; cursor: pointer; color: inherit; }
+.wordmark { font-size: 19px; font-weight: 650; letter-spacing: -.04em; }.wordmark span { color: var(--n-accent); }
+.desktop-nav { display: flex; margin-left: auto; gap: 4px; font-size: 14px; }
+.desktop-nav a { padding: 7px 12px; border-radius: 8px; color: var(--n-muted); transition: color .25s, background-color .25s; }
+.desktop-nav a:hover { color: var(--n-fg); background: rgb(255 255 255 / .06); }
+.header-cta { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 8px; background: var(--n-fg); color: #000; font-size: 13px; font-weight: 550; transition: transform .3s var(--n-ease), box-shadow .3s var(--n-ease); }
+.header-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 24px -8px rgb(255 255 255 / .4); }
+.language { height: 34px; min-width: 40px; padding: 0 10px; border: 1px solid var(--n-border-strong); border-radius: 8px; background: transparent; font-size: 12px; font-family: var(--n-mono); color: var(--n-muted); transition: color .25s, border-color .25s; }
+.language:hover { color: var(--n-fg); border-color: rgb(255 255 255 / .3); }
+.menu-toggle { border: 0; background: transparent; min-height: 44px; padding: 8px; }.menu-toggle,.mobile-nav { display: none; }
 @media(max-width:800px) {
-  .header-inner { width: calc(100% - 40px); gap: 14px; }.desktop-nav { display: none; }.language { margin-left: auto; }
-  .menu-toggle { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 44px; height: 44px; }.menu-toggle span { display: block; width: 24px; height: 2px; background: currentColor; transition: transform .3s var(--ease,cubic-bezier(.22,1,.36,1)); }
-  .menu-open .menu-toggle span:first-child { transform: translateY(4px) rotate(45deg); }.menu-open .menu-toggle span:last-child { transform: translateY(-4px) rotate(-45deg); }
-  .mobile-nav { position: fixed; inset: 0; height: 100dvh; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px; background: var(--paper,#fff); padding: calc(var(--header-height,74px) + 24px) 28px 32px; overflow-y: auto; }.mobile-nav>a { font-size: clamp(30px,7vw,48px); line-height: 1.2; letter-spacing: -.035em; }.mobile-nav .menu-telegram { font-size: 16px; letter-spacing: 0; margin-top: auto; }.mobile-nav>a:first-child { margin-top: auto; }
-  .menu-enter-active,.menu-leave-active { transition: clip-path .45s var(--ease,cubic-bezier(.22,1,.36,1)); }.menu-enter-from,.menu-leave-to { clip-path: inset(0 0 100%); }
+  .header-inner { width: calc(100% - 40px); gap: 10px; }.desktop-nav,.header-cta { display: none; }.language { margin-left: auto; }
+  .menu-toggle { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 44px; height: 44px; }.menu-toggle span { display: block; width: 20px; height: 1.5px; background: currentColor; transition: transform .4s var(--n-ease); }
+  .menu-open .menu-toggle span:first-child { transform: translateY(3.75px) rotate(45deg); }.menu-open .menu-toggle span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  .menu-open.site-header { background: #000; }
+  .mobile-nav { position: fixed; inset: 0; height: 100dvh; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; background: #000; padding: calc(var(--header-height,64px) + 24px) 24px 32px; overflow-y: auto; }
+  .mobile-nav>a { font-size: clamp(30px,8vw,44px); font-weight: 600; line-height: 1.15; letter-spacing: -.04em; animation: nav-in .6s var(--n-ease) backwards; }
+  .mobile-nav>a:nth-child(2) { animation-delay: .05s; }.mobile-nav>a:nth-child(3) { animation-delay: .1s; }.mobile-nav>a:nth-child(4) { animation-delay: .15s; }
+  .mobile-nav .menu-telegram { font-size: 15px; font-weight: 400; letter-spacing: 0; margin-top: auto; color: var(--n-muted); }.mobile-nav>a:first-child { margin-top: auto; }
+  .menu-enter-active,.menu-leave-active { transition: opacity .35s var(--n-ease); }.menu-enter-from,.menu-leave-to { opacity: 0; }
 }
-@media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition: none !important; } }
+@keyframes nav-in { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition: none !important; animation: none !important; } }
 </style>
