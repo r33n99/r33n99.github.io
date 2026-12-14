@@ -23,6 +23,7 @@ export default {
     },
   },
   app: {
+    pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       htmlAttrs: {
         lang: 'ru',
@@ -30,20 +31,20 @@ export default {
       favicon: '/favicon.ico',
       title: 'Ринат Ражапов — Middle Fullstack Developer',
       link: [
-        // Caveat — заголовки, Neucha — текст, JetBrains Mono — метки; @font-face в main.css.
-        // Предзагружаем только кириллицу заголовков и текста — она нужна первому экрану
-        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/neucha-cyrillic.woff2', crossorigin: '' },
-        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/caveat-cyrillic.woff2', crossorigin: '' },
+        // Inter — основной шрифт, JetBrains Mono — метки; @font-face в main.css.
+        // Предзагружаем кириллицу и латиницу Inter — они нужны первому экрану
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/inter-cyrillic-wght-normal.woff2', crossorigin: '' },
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/inter-latin-wght-normal.woff2', crossorigin: '' },
       ],
       meta: [
         {
           name: 'theme-color',
-          content: '#ffffff',
+          content: '#000000',
           media: '(prefers-color-scheme: light)',
         },
         {
           name: 'theme-color',
-          content: '#ffffff',
+          content: '#000000',
           media: '(prefers-color-scheme: dark)',
         },
       ],
